@@ -1,0 +1,78 @@
+name: Mimesis
+options:
+  bundleIdPrefix: app.atelier
+  developmentLanguage: fr
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    # Swift 5 language mode: the toolchain still builds the SwiftData / Observation
+    # APIs we use, but without strict concurrency we avoid actor-isolation churn in
+    # a small app. (Matches the rest of the Atelier native stack.)
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Jac's personal Apple ID team — a stable identifier keeps the code signature steady.
+    DEVELOPMENT_TEAM: 9WZ66DZ69J
+    CODE_SIGN_STYLE: Automatic
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  Mimesis:
+    type: application
+    platform: iOS
+    sources:
+      - path: Mimesis
+    info:
+      path: Mimesis/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Mimésis
+        CFBundleName: Mimesis
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSHumanReadableCopyright: "© 2026 Jacques Gautreau"
+        CFBundleDevelopmentRegion: fr
+        CFBundleLocalizations: [fr, en]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        # Both the live camera and the photo picker need usage strings, FR-first.
+        NSCameraUsageDescription: "Mimésis regarde ce que tu vises — ton comptoir, un arrêt d'autobus, la lumière d'une fenêtre — pour y reconnaître l'œuvre d'art qu'il rappelle."
+        NSPhotoLibraryUsageDescription: "Choisis une photo et Mimésis y cherchera l'œuvre d'art dont elle est l'écho secret."
+        NSPhotoLibraryAddUsageDescription: "Enregistre l'image-diptyque de ta trouvaille dans ta photothèque."
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: app.atelier.mimesis
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  MimesisTests:
+    type: bundle.unit-test
+    # Pure-logic tests: the strict ArtMatch decoding from a forced tool_use payload,
+    # the museum-cartel attribution line, and the Wikipedia candidate-query builder.
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: Mimesis
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.atelier.mimesis.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Mimesis:
+    build:
+      targets:
+        Mimesis: all
+        MimesisTests: [test]
+    test:
+      targets:
+        - MimesisTests
